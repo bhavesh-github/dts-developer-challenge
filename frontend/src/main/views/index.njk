@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HMCTS Caseworker Hub</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 1200px; margin: 2rem auto; padding: 0 1rem; color: #0b0c0c; background-color: #fbfbfb; }
+    header { border-bottom: 4px solid #005ea5; padding-bottom: 1rem; margin-bottom: 2rem; }
+    h1 { color: #005ea5; margin: 0; font-size: 2.5rem; }
+    .error-summary { background: #d4351c; color: white; padding: 1rem; margin-bottom: 1.5rem; font-weight: bold; border-left: 5px solid #0b0c0c; }
+    .form-section { background: #f3f2f1; padding: 1.5rem; margin-bottom: 2.5rem; border: 1px solid #bfc1c3; }
+    .form-group { margin-bottom: 1.25rem; }
+    label { display: block; font-weight: bold; margin-bottom: 0.4rem; font-size: 1.1rem; }
+    input, textarea { width: 100%; padding: 0.5rem; box-sizing: border-box; border: 2px solid #0b0c0c; font-size: 1rem; }
+    .btn { background: #00703c; color: white; border: none; padding: 0.6rem 1.2rem; cursor: pointer; font-weight: bold; font-size: 1rem; }
+    .btn:hover { background: #005a30; }
+    .btn-secondary { background: #475569; }
+    .btn-secondary:hover { background: #334155; }
+    .btn-danger { background: #d4351c; }
+    .btn-danger:hover { background: #b12a14; }
+    .board-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; }
+    .column { background: #f3f2f1; padding: 1.25rem; border-top: 5px solid #1d70b8; min-height: 450px; box-sizing: border-box; }
+    .column-title { margin-top: 0; padding-bottom: 0.5rem; border-bottom: 2px solid #bfc1c3; text-transform: uppercase; font-size: 0.95rem; letter-spacing: 0.5px; }
+    .task-card { background: white; padding: 1rem; margin-top: 1rem; border: 1px solid #bfc1c3; box-shadow: 0 2px 4px rgba(0,0,0,0.06); }
+    .task-card h4 { margin: 0 0 0.5rem 0; font-size: 1.2rem; color: #0b0c0c; }
+    .task-card p { margin: 0 0 1rem 0; color: #505a5f; font-size: 0.95rem; }
+    .task-meta { font-size: 0.85rem; color: #6f777b; font-weight: bold; margin-bottom: 1rem; }
+    .card-actions { display: flex; gap: 0.5rem; justify-content: space-between; align-items: center; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>HMCTS Task Management</h1>
+    <p style="margin: 0.5rem 0 0 0; color: #505a5f; font-size: 1.1rem;">Operational Task Progression Desk</p>
+  </header>
+
+  {% if error %}
+    <div class="error-summary">{{ error }}</div>
+  {% endif %}
+
+  <!-- LOG NEW JUDICIAL OBJECTIVE FORM -->
+  <section class="form-section">
+    <h2 style="margin-top: 0;">Log Operational Task</h2>
+    <form action="/tasks/create" method="POST">
+      <div class="form-group">
+        <label for="title">Task Title *</label>
+        <input type="text" id="title" name="title" required placeholder="e.g. Verify tribunal hearing bundle indexes">
+      </div>
+      <div class="form-group">
+        <label for="description">Description (Optional)</label>
+        <textarea id="description" name="description" rows="2" placeholder="Include relevant case references or tracking marker details..."></textarea>
+      </div>
+      <div class="form-group">
+        <label for="dueDate">System Due Date & Time *</label>
+        <input type="datetime-local" id="dueDate" name="dueDate" required>
+      </div>
+      <button type="submit" class="btn">Commit Task to System</button>
+    </form>
+  </section>
+
+  <!-- WORKSPACE STATUS PROGRESSION PANELS -->
+  <main class="board-grid">
+
+    <!-- TO DO COLUMN -->
+    <div class="column" style="border-top-color: #1d70b8;">
+      <h3 class="column-title">To Do</h3>
+      {% for task in tasks %}
+        {% if task.status == 'TODO' %}
+          <div class="task-card">
+            <h4>{{ task.title }}</h4>
+            <p>{{ task.description if task.description else "No description provided." }}</p>
+            <div class="task-meta">⏰ Due: {{ task.dueDate }}</div>
+            <div class="card-actions">
+              <form action="/tasks/{{ task.id }}/advance" method="POST">
+                <input type="hidden" name="currentStatus" value="TODO">
+                <button type="submit" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Start ➔</button>
+              </form>
+              <form action="/tasks/{{ task.id }}/delete" method="POST">
+                <button type="submit" class="btn btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Delete</button>
+              </form>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- IN PROGRESS COLUMN -->
+    <div class="column" style="border-top-color: #f47738;">
+      <h3 class="column-title">In Progress</h3>
+      {% for task in tasks %}
+        {% if task.status == 'IN_PROGRESS' %}
+          <div class="task-card">
+            <h4>{{ task.title }}</h4>
+            <p>{{ task.description if task.description else "No description provided." }}</p>
+            <div class="task-meta">⏰ Due: {{ task.dueDate }}</div>
+            <div class="card-actions">
+              <form action="/tasks/{{ task.id }}/advance" method="POST">
+                <input type="hidden" name="currentStatus" value="IN_PROGRESS">
+                <button type="submit" class="btn" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Complete ✓</button>
+              </form>
+              <form action="/tasks/{{ task.id }}/delete" method="POST">
+                <button type="submit" class="btn btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Delete</button>
+              </form>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- COMPLETED COLUMN -->
+    <div class="column" style="border-top-color: #00703c;">
+      <h3 class="column-title">Completed</h3>
+      {% for task in tasks %}
+        {% if task.status == 'COMPLETED' %}
+          <div class="task-card" style="border-left: 4px solid #00703c; background-color: #fafafa;">
+            <h4 style="text-decoration: line-through; color: #6f777b;">{{ task.title }}</h4>
+            <p style="color: #6f777b; margin-bottom: 1.5rem;">{{ task.description }}</p>
+            <div class="card-actions">
+              <form action="/tasks/{{ task.id }}/delete" method="POST">
+                <button type="submit" class="btn btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Delete</button>
+              </form>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+  </main>
+
+</body>
+</html>
