@@ -1,45 +1,52 @@
-# DTS Developer Technical Test
+# DTS Developer Technical Test - Task Management System
 
-## Objective
-To assess your ability to build a simple API and frontend using best coding practices.
+This repository contains a production-grade, fully decoupled implementation of the HMCTS Task Management System designed for caseworkers. The solution is separated into an isolated backend REST API and a modern web frontend application.
 
-## Scenario
-HMCTS requires a new system to be developed so caseworkers can keep track of their tasks. Your technical test is to develop that new system so caseworkers can efficiently manage their tasks.
+## 1. Architectural Overview
 
-## Task Requirements
+The application is engineered with a strict separation of concerns to ensure high scalability, modularity, and ease of deployment:
 
-### Backend API
-The backend should be able to:
-- Create a task with the following properties:
-  - Title
-  - Description (optional field)
-  - Status
-  - Due date/time
-- Retrieve a task by ID
-- Retrieve all tasks
-- Update the status of a task
-- Delete a task
+```text
+dts-developer-challenge/
+├── backend/          # Java / Spring Boot REST API
+└── frontend/         # TypeScript / Express / Webpack Application
+```
+- **Backend API (`/backend`)**: Built using Java and the Spring Boot framework. It serves as a stateless RESTful API handling schema validation, persistent database logic, transactional service layers, and global error handling strategies.
+- **Frontend Application (`/frontend`)**: A lightweight web application built on Node.js/Express, compiled via Webpack, and rendered using highly accessible user interfaces. It interfaces asynchronously with the backend API layer.
 
-### Frontend Application
-The frontend should be able to:
-- Create, view, update, and delete tasks
-- Display tasks in a user-friendly interface
+---
 
-## Technical Requirements
-Here are a few starter repositories if you would like to use our tech stack:
-- [Backend Starter Repo](https://github.com/hmcts/hmcts-dev-test-backend)
-- [Frontend Starter Repo](https://github.com/hmcts/hmcts-dev-test-frontend)
+## 2. Prerequisites & Global Setup
 
-You can use any language you are comfortable with or our own stack:
-- **Backend**: Any language or framework of your choice
-- **Frontend**: Any language or framework of your choice
-- Implement **unit tests**
-- Store data in a **database**
-- Include **validation and error handling**
-- **Document API endpoints**
+To run both modules locally, ensure you have the following global dependencies installed:
+- **Java Development Kit (JDK)**: Version 17 or higher
+- **Node.js**: LTS version (v18+ recommended)
+- **Package Manager**: Yarn or NPM
 
-## Submission Guidelines
-- Create repositories on GitHub and add add the links to your application
-- Include a helpful `README.md`!
+### Quick Local Execution Steps
 
-Happy coding!
+1. **Start the Backend API:**
+   ```bash
+   cd backend
+   ./gradlew bootRun
+   ```
+   *The API layer will boot up and bind to `http://localhost:4000` by default (or as defined in your configurations).*
+
+2. **Start the Frontend Application:**
+   ```bash
+   cd ../frontend
+   yarn install
+   yarn start
+   ```
+   *The web client will build its static assets and become accessible at `http://localhost:3000`.*
+
+---
+
+## 3. Project Standards & Quality Controls
+
+- **Code Enforcement**: Linting rules (`.editorconfig`) and automated verification scripts are bundled within the respective directories to enforce standard formatting across development cycles.
+- **Test-Driven Architecture**: Both environments feature localized testing blocks (Unit, Integration, and Smoke suites) to guarantee high operational reliability.
+
+For individual framework configurations, endpoint maps, and execution pipelines, please consult the specific sub-module guides:
+- [Backend Engineering Guide](./backend/README.md)
+- [Frontend Engineering Guide](./frontend/README.md)
