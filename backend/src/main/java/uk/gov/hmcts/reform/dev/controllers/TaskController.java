@@ -30,7 +30,6 @@ public class TaskController {
     private final TaskService taskService;
 
     @PostMapping
-
     public ResponseEntity<TaskResponse> createTask(@Valid @RequestBody CreateTaskRequest request) {
         TaskResponse response = taskService.createTask(request);
         return ResponseEntity.created(URI.create("/api/tasks/" + response.id())).body(response);

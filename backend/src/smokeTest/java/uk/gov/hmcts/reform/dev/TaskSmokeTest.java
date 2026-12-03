@@ -21,7 +21,7 @@ class TaskSmokeTest {
     @Test
     void taskEndpointShouldBeAccessible() throws Exception {
         // Arrange
-        String baseUrl = "http://localhost:" + port + "/tasks";
+        String baseUrl = "http://localhost:" + port + "/api/tasks";
         HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create(baseUrl))

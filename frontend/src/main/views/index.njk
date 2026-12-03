@@ -52,8 +52,8 @@
         <textarea id="description" name="description" rows="2" placeholder="Include relevant case references or tracking marker details..."></textarea>
       </div>
       <div class="form-group">
-        <label for="dueDate">System Due Date & Time *</label>
-        <input type="datetime-local" id="dueDate" name="dueDate" required>
+        <label for="dueDateTime">System Due Date & Time *</label>
+        <input type="datetime-local" id="dueDateTime" name="dueDateTime" required>
       </div>
       <button type="submit" class="btn">Commit Task to System</button>
     </form>
@@ -70,7 +70,7 @@
           <div class="task-card">
             <h4>{{ task.title }}</h4>
             <p>{{ task.description if task.description else "No description provided." }}</p>
-            <div class="task-meta">⏰ Due: {{ task.dueDate }}</div>
+            <div class="task-meta">⏰ Due: {{ task.dueDateTime }}</div>
             <div class="card-actions">
               <form action="/tasks/{{ task.id }}/advance" method="POST">
                 <input type="hidden" name="currentStatus" value="TODO">
@@ -93,7 +93,7 @@
           <div class="task-card">
             <h4>{{ task.title }}</h4>
             <p>{{ task.description if task.description else "No description provided." }}</p>
-            <div class="task-meta">⏰ Due: {{ task.dueDate }}</div>
+            <div class="task-meta">⏰ Due: {{ task.dueDateTime }}</div>
             <div class="card-actions">
               <form action="/tasks/{{ task.id }}/advance" method="POST">
                 <input type="hidden" name="currentStatus" value="IN_PROGRESS">

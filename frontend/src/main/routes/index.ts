@@ -19,12 +19,12 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
 // POST: Create a task from the HTML Form data
 router.post('/tasks/create', async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { title, description, dueDate } = req.body;
+        const { title, description, dueDateTime } = req.body;
 
         // 1. Convert the date string into the EXACT structure Java LocalDateTime expects (NO trailing Z)
         let formattedDateString = null;
-        if (dueDate) {
-            const isoString = new Date(dueDate).toISOString(); // '2026-11-20T21:44:00.000Z'
+        if (dueDateTime) {
+            const isoString = new Date(dueDateTime).toISOString(); // '2026-11-20T21:44:00.000Z'
             formattedDateString = isoString.endsWith('Z') ? isoString.slice(0, -1) : isoString; // '2026-11-20T21:44:00.000'
         }
 
